@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="aigc-meta" content="AI生成-AIGC">
+<meta name="generator" content="TeleAgent AI 生成 (AIGC)">
+<meta name="description" content="小说阅读导航：一次输入书名，直达番茄、七猫、起点、晋江、微信读书、喜马拉雅等正版平台搜索结果，附四大名著等公版书免费直读。本页免费无广告。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>">
+<title>小说阅读导航 · 免费无广告 · 正版直达</title>
+<style>
+  :root{
+    --bg:#faf6f0; --card:#ffffff; --ink:#2b2420; --sub:#8a7f74;
+    --accent:#c8542d; --accent-soft:#fdeee7; --line:#eee5da;
+    --green:#1e8a5a; --green-soft:#e6f5ee; --gold:#a0762a; --gold-soft:#f8f0dd;
+    --blue:#3a6ea5; --blue-soft:#e8f0f9; --shadow:0 2px 10px rgba(90,60,40,.07);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:"Microsoft YaHei","PingFang SC","Segoe UI",system-ui,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.6;overflow-x:hidden;
+  }
+  a{text-decoration:none;color:inherit}
+  button{font-family:inherit;cursor:pointer;border:none;background:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+
+  /* AIGC 显式角标 */
+  .aigc-badge{
+    display:inline-flex;align-items:center;gap:4px;background:#fff;color:#111;
+    border:1px solid #ddd;border-radius:6px;font-size:11px;line-height:1;
+    padding:5px 8px;font-weight:600;letter-spacing:.5px;white-space:nowrap;
+  }
+  .aigc-badge i{width:6px;height:6px;border-radius:50%;background:#111;display:inline-block}
+
+  /* 头部 */
+  header{background:linear-gradient(180deg,#fdf3ea,#faf6f0);border-bottom:1px solid var(--line)}
+  .head-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 0 8px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand .logo{font-size:30px;flex:none}
+  .brand h1{font-size:22px;letter-spacing:1px;white-space:nowrap}
+  .brand .h-sub{font-size:12px;color:var(--sub);white-space:nowrap}
+  .verify{font-size:12px;color:var(--sub);padding:6px 0 2px;text-align:right}
+  .verify b{color:var(--green);font-weight:600}
+
+  /* 搜索区 */
+  .search-box{display:flex;gap:8px;padding:12px 0 4px}
+  .search-box input{
+    flex:1;min-width:0;height:46px;border:2px solid var(--accent);border-radius:10px;
+    background:#fff;padding:0 14px;font-size:16px;color:var(--ink);outline:none;
+  }
+  .search-box input::placeholder{color:#c2b6a9}
+  .search-box input:focus{box-shadow:0 0 0 3px rgba(200,84,45,.12)}
+  .btn-all{
+    flex:none;height:46px;padding:0 16px;border-radius:10px;background:var(--accent);
+    color:#fff;font-size:15px;font-weight:600;white-space:nowrap;
+  }
+  .btn-all:active{transform:scale(.97)}
+  .search-tip{font-size:12px;color:var(--sub);padding:4px 0 10px}
+  .search-tip b{color:var(--gold)}
+
+  /* 历史记录 */
+  .hist{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-bottom:12px;min-height:24px}
+  .hist-label{font-size:12px;color:var(--sub);flex:none}
+  .hist .h-item{
+    display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);
+    border-radius:999px;padding:4px 6px 4px 12px;font-size:13px;color:#5a4f45;
+  }
+  .hist .h-item:active{background:var(--accent-soft)}
+  .hist .h-x{color:#b3a799;font-size:14px;line-height:1;padding:2px}
+  .hist .h-x:hover{color:var(--accent)}
+  .hist .h-clear{font-size:12px;color:#b3a799;border-bottom:1px dashed #b3a799}
+
+  /* 分类 chips */
+  .cats{display:flex;gap:8px;flex-wrap:wrap;padding:10px 0 14px}
+  .cat{
+    flex:none;padding:7px 16px;border-radius:999px;background:#fff;border:1px solid var(--line);
+    font-size:14px;color:#6a5f54;transition:all .15s;
+  }
+  .cat.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+  /* 平台卡片 */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;padding-bottom:8px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;
+    box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;min-width:0;position:relative;
+    transition:box-shadow .15s;
+  }
+  .card:hover{box-shadow:0 4px 16px rgba(90,60,40,.12)}
+  .fav{
+    position:absolute;top:10px;right:10px;font-size:18px;line-height:1;color:#d8cec2;padding:4px;
+  }
+  .fav.on{color:#f2a516}
+  .p-head{display:flex;align-items:center;gap:10px;min-width:0;padding-right:26px}
+  .p-ico{
+    flex:none;width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+    font-size:20px;font-weight:700;color:#fff;
+  }
+  .p-name{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .p-sub{font-size:11px;color:var(--sub)}
+  .p-desc{font-size:13px;color:#7a6f63;min-height:40px;word-break:break-all}
+  .p-tags{display:flex;gap:6px;flex-wrap:wrap}
+  .tag{font-size:11px;padding:3px 9px;border-radius:999px;white-space:nowrap}
+  .tag.free{background:var(--green-soft);color:var(--green)}
+  .tag.vip{background:var(--gold-soft);color:var(--gold)}
+  .tag.pub{background:var(--blue-soft);color:var(--blue)}
+  .p-links{display:flex;gap:8px;margin-top:auto}
+  .p-btn{
+    flex:1;text-align:center;padding:9px 6px;border-radius:9px;font-size:13px;font-weight:600;
+    border:1px solid var(--line);color:#6a5f54;background:#fff;white-space:nowrap;
+  }
+  .p-btn.main{background:var(--accent);border-color:var(--accent);color:#fff}
+  .p-btn:active{transform:scale(.97)}
+  .p-mini{font-size:11px;color:var(--blue);border-bottom:1px dashed currentColor;align-self:flex-start;margin-top:-2px}
+
+  /* 公版书单 */
+  .pd-head{display:flex;align-items:center;gap:8px;padding:18px 0 4px}
+  .pd-head h2{font-size:17px}
+  .pd-head span{font-size:12px;color:var(--sub)}
+  .books{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:8px 0 4px}
+  .book{
+    background:linear-gradient(135deg,#fff,#fbf4ea);border:1px solid var(--line);border-radius:12px;
+    padding:12px 14px;display:flex;flex-direction:column;gap:3px;min-width:0;box-shadow:var(--shadow);
+  }
+  .book:hover{border-color:#e8c9a8}
+  .book .b-name{font-size:15px;font-weight:700}
+  .book .b-meta{font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .book .b-go{font-size:12px;color:var(--accent);font-weight:600;margin-top:2px}
+
+  /* 说明与页脚 */
+  .notice{
+    background:#fff;border:1px dashed #d9cbb8;border-radius:12px;padding:14px 16px;margin:14px 0;
+    font-size:12.5px;color:#7a6f63;
+  }
+  .notice b{color:var(--ink)}
+  .notice li{margin:4px 0 4px 18px}
+  footer{border-top:1px solid var(--line);margin-top:10px;padding:18px 0 90px;text-align:center}
+  footer .f-row{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  footer p{font-size:12px;color:var(--sub)}
+  footer p b{color:#6a5f64;font-weight:600}
+
+  /* Toast */
+  #toast{
+    position:fixed;left:50%;bottom:64px;transform:translateX(-50%) translateY(20px);max-width:86vw;
+    background:rgba(43,36,32,.92);color:#fff;font-size:13px;padding:10px 18px;border-radius:10px;
+    opacity:0;pointer-events:none;transition:all .25s;z-index:99;text-align:center;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:640px){
+    .wrap{padding:0 12px}
+    .brand h1{font-size:19px}
+    .head-row{flex-wrap:wrap}
+    .search-box input{height:44px;font-size:15px}
+    .btn-all{height:44px;padding:0 13px;font-size:14px}
+    .grid{grid-template-columns:1fr 1fr;gap:10px}
+    .card{padding:13px 12px 12px}
+    .p-desc{min-height:48px;font-size:12.5px}
+    .books{grid-template-columns:1fr 1fr 1fr;gap:8px}
+  }
+  @media (max-width:390px){
+    .grid{grid-template-columns:1fr}
+    .books{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="head-row">
+      <div class="brand">
+        <span class="logo">📖</span>
+        <div style="min-width:0">
+          <h1>小说阅读导航</h1>
+          <div class="h-sub">一次输入书名 · 直达各正版平台搜索</div>
+        </div>
+      </div>
+      <span class="aigc-badge"><i></i>AI生成 · AIGC</span>
+    </div>
+    <div class="verify">本页免费 · 无广告 · 只链正版 ｜ 平台链接核验日期：<b id="verifyDate">2026-12-16</b></div>
+
+    <div class="search-box">
+      <input id="kw" type="search" placeholder="输入书名 / 作者名" maxlength="40" autocomplete="off">
+      <button class="btn-all" id="btnAll">一键全搜</button>
+    </div>
+    <div class="search-tip">💡 一键全搜 = 同时打开你<b>点亮星标</b>的常用平台（先收藏，再全搜）</div>
+    <div class="hist" id="hist"></div>
+    <div class="cats" id="cats"></div>
+  </div>
+</header>
+
+<!-- 晋江 GBK 编码专用隐藏表单（UTF-8 直链会乱码，必须走 accept-charset="gbk" 表单提交） -->
+<form id="jjForm" action="https://www.jjwxc.net/search.php" method="get" accept-charset="gbk" target="_blank" style="display:none">
+  <input type="hidden" name="kw" id="jjKw">
+</form>
+
+<main class="wrap">
+  <div class="grid" id="grid"></div>
+
+  <div class="pd-head"><h2>📚 公版名著 · 免费直读</h2><span>公有领域作品全文，完全免费无广告（古文岛 · 原古诗文网）</span></div>
+  <div class="books" id="books"></div>
+
+  <div class="notice">
+    <b>说明：</b>
+    <ul>
+      <li>本导航页自身<b>免费、无广告、零依赖</b>，双击即用，数据仅保存在本机浏览器。</li>
+      <li>所有入口均为<b>官方正版平台</b>；各平台自身的广告、会员与付费章节规则以其官网为准，卡片上的标注仅供参考。</li>
+      <li>受版权保护的小说不在本页内嵌正文，点击后跳转至对应平台的搜索结果页，请在平台内正版阅读。</li>
+      <li>晋江文学城为 GBK 编码站点，已通过专用表单处理，搜索直达同样有效。</li>
+      <li>番茄小说网页版偶尔弹出滑块验证，属平台正常风控，拖动一次即可继续。</li>
+    </ul>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="f-row">
+      <span class="aigc-badge"><i></i>AI生成 · AIGC</span>
+    </div>
+    <p>支持正版阅读 · 公版书单来自公有领域文献库 · 平台链接核验：<b id="verifyDate2">2026-12-16</b></p>
+    <p>本页面由 AI 生成（AIGC），仅供个人学习导航使用，不存储任何小说内容</p>
+  </div>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+  var VERIFY_DATE = '2026-12-16';
+
+  /* 平台数据：搜索 URL 模式与免费状态均于核验日期实测（详见技能 references/platforms.md） */
+  var PLATFORMS = [
+    {id:'fanqie', name:'番茄小说', ico:'番', color:'#e2534b', cat:'free', tag:['正版免费'], vip:false,
+     desc:'字节旗下免费书城，海量网文免费读，网页版支持在线阅读',
+     site:'https://fanqienovel.com', tpl:'https://fanqienovel.com/search/{kw}'},
+    {id:'qimao', name:'七猫中文网', ico:'猫', color:'#ff8a3d', cat:'free', tag:['正版免费','全站免费'], vip:false,
+     desc:'全站正版免费小说，男女频全品类，完结书库丰富',
+     site:'https://www.qimao.com', tpl:'https://www.qimao.com/search/index/?keyword={kw}'},
+    {id:'shuqi', name:'书旗小说', ico:'旗', color:'#3d6df2', cat:'free', tag:['正版免费'], vip:false,
+     desc:'阿里旗下原创文学平台，免费阅读为主',
+     site:'https://www.shuqi.com', tpl:'https://www.shuqi.com/search?keyword={kw}&page=1'},
+    {id:'qidian', name:'起点中文网', ico:'起', color:'#c8a86a', cat:'city', tag:['VIP付费','有免费区'], vip:true,
+     desc:'阅文旗下老牌书城，大神作品聚集地，另有免费频道',
+     site:'https://www.qidian.com', tpl:'https://www.qidian.com/so/{kw}.html', extra:{name:'起点免费频道',url:'https://www.qidian.com/free/'}},
+    {id:'jjwxc', name:'晋江文学城', ico:'晋', color:'#e05fa0', cat:'city', tag:['VIP付费','有免费区'], vip:true, gbk:true,
+     desc:'女频原创重镇，言情 / 纯爱大本营（GBK 站点，专用表单直达）',
+     site:'https://www.jjwxc.net', tpl:null},
+    {id:'zongheng', name:'纵横中文网', ico:'纵', color:'#2f9e6e', cat:'city', tag:['VIP付费','有免费区'], vip:true,
+     desc:'老牌综合书城，现属七猫旗下，大量免费连载',
+     site:'https://www.zongheng.com', tpl:'https://search.zongheng.com/s?keyword={kw}'},
+    {id:'k17', name:'17K中文网', ico:'17', color:'#7a5cf0', cat:'city', tag:['VIP付费','有免费区'], vip:true,
+     desc:'老牌网文站，免费书不少，全品类覆盖',
+     site:'https://www.17k.com', tpl:'https://search.17k.com/search.xhtml?c.st=0&c.q={kw}'},
+    {id:'qqread', name:'QQ阅读', ico:'Q', color:'#12b7f5', cat:'city', tag:['VIP付费','有免费区'], vip:true,
+     desc:'阅文旗下，与起点书库互通，网页版免装App',
+     site:'https://book.qq.com', tpl:'https://book.qq.com/so/{kw}'},
+    {id:'weread', name:'微信读书', ico:'微', color:'#4caf50', cat:'pub', tag:['部分免费'], vip:true,
+     desc:'出版书 + 网文，正版阅读体验佳；搜索免登录，阅读需登录',
+     site:'https://weread.qq.com/web/', tpl:'https://weread.qq.com/web/search/books?keyword={kw}'},
+    {id:'ximalaya', name:'喜马拉雅', ico:'听', color:'#f2714e', cat:'audio', tag:['大量免费','会员制'], vip:true,
+     desc:'有声书 / 广播剧大平台，眼睛累了就用耳朵听',
+     site:'https://www.ximalaya.com', tpl:'https://www.ximalaya.com/search/{kw}'},
+    {id:'gushiwen', name:'古文岛古籍大全', ico:'古', color:'#a0762a', cat:'domain', tag:['完全免费','无广告'], vip:false,
+     desc:'原古诗文网古籍频道：四大名著等公版书全文免费直读',
+     site:'https://www.gushiwen.cn/guwen/', tpl:null},
+    {id:'gutenberg', name:'古登堡计划', ico:'G', color:'#5a8a5a', cat:'domain', tag:['完全免费','无广告'], vip:false,
+     desc:'国际公版书库（英文 / 多语为主），人类文化遗产免费开放',
+     site:'https://www.gutenberg.org', tpl:'https://www.gutenberg.org/ebooks/search/?query={kw}'}
+  ];
+
+  var BOOKS = [
+    {name:'红楼梦', meta:'曹雪芹 · 120回', url:'https://www.gushiwen.cn/guwen/book_a09880163008.aspx'},
+    {name:'三国演义', meta:'罗贯中 · 120回', url:'https://www.gushiwen.cn/guwen/book_7c943e528bd4.aspx'},
+    {name:'水浒传', meta:'施耐庵 · 100回', url:'https://www.gushiwen.cn/guwen/book_062f613e0366.aspx'},
+    {name:'西游记', meta:'吴承恩 · 100回', url:'https://www.gushiwen.cn/guwen/book_1641abe161ce.aspx'},
+    {name:'聊斋志异', meta:'蒲松龄 · 近500篇', url:'https://www.gushiwen.cn/guwen/book_3cc0c86e3822.aspx'},
+    {name:'儒林外史', meta:'吴敬梓 · 56回', url:'https://www.gushiwen.cn/guwen/book_791063234900.aspx'}
+  ];
+
+  var CATS = [
+    {id:'all', name:'全部'},
+    {id:'free', name:'免费网文'},
+    {id:'city', name:'综合书城'},
+    {id:'pub', name:'出版电子书'},
+    {id:'audio', name:'听书'},
+    {id:'domain', name:'公版古籍'}
+  ];
+
+  var $ = function(s){ return document.querySelector(s); };
+  var kwInput = $('#kw');
+  var state = { cat:'all', favs:[], hist:[] };
+
+  /* ---------- 本地存储（隐私模式静默降级） ---------- */
+  function load(key, def){
+    try{ var v = localStorage.getItem(key); return v ? JSON.parse(v) : def; }catch(e){ return def; }
+  }
+  function save(key, val){
+    try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){}
+  }
+  state.favs = load('novelHub_favs', []);
+  state.hist = load('novelHub_history', []);
+
+  /* ---------- Toast ---------- */
+  var toastTimer = null;
+  function toast(msg){
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2400);
+  }
+
+  /* ---------- 搜索 ---------- */
+  function getKw(){
+    return kwInput.value.trim();
+  }
+  function buildUrl(tpl, kw){
+    return tpl.replace('{kw}', encodeURIComponent(kw));
+  }
+  function openPlatform(p){
+    var kw = getKw();
+    if(!kw){ toast('请先输入书名或作者名'); kwInput.focus(); return; }
+    if(p.gbk){
+      document.getElementById('jjKw').value = kw;
+      document.getElementById('jjForm').submit();
+    }else if(p.tpl){
+      window.open(buildUrl(p.tpl, kw), '_blank', 'noopener');
+    }else{
+      window.open(p.site, '_blank', 'noopener');
+    }
+    pushHistory(kw);
+  }
+  function searchAll(){
+    var kw = getKw();
+    if(!kw){ toast('请先输入书名或作者名'); kwInput.focus(); return; }
+    var favs = PLATFORMS.filter(function(p){ return state.favs.indexOf(p.id) >= 0 && (p.tpl || p.gbk); });
+    if(!favs.length){ toast('还没有收藏平台：点亮卡片右上角星标后再一键全搜'); return; }
+    favs.forEach(function(p){
+      if(p.gbk){
+        document.getElementById('jjKw').value = kw;
+        document.getElementById('jjForm').submit();
+      }else{
+        window.open(buildUrl(p.tpl, kw), '_blank', 'noopener');
+      }
+    });
+    pushHistory(kw);
+    toast('已打开 ' + favs.length + ' 个平台的搜索结果');
+  }
+  function pushHistory(kw){
+    var h = state.hist.filter(function(x){ return x !== kw; });
+    h.unshift(kw);
+    state.hist = h.slice(0, 12);
+    save('novelHub_history', state.hist);
+    renderHistory();
+  }
+
+  /* ---------- 渲染 ---------- */
+  function renderHistory(){
+    var box = $('#hist');
+    box.innerHTML = '';
+    var label = document.createElement('span');
+    label.className = 'hist-label';
+    label.textContent = '最近搜索：';
+    box.appendChild(label);
+    state.hist.forEach(function(k){
+      var it = document.createElement('button');
+      it.className = 'h-item';
+      it.type = 'button';
+      var t = document.createElement('span');
+      t.textContent = k;
+      t.addEventListener('click', function(){ kwInput.value = k; kwInput.focus(); });
+      it.appendChild(t);
+      var x = document.createElement('span');
+      x.className = 'h-x';
+      x.textContent = '×';
+      x.title = '删除';
+      x.addEventListener('click', function(e){
+        e.stopPropagation();
+        state.hist = state.hist.filter(function(y){ return y !== k; });
+        save('novelHub_history', state.hist);
+        renderHistory();
+      });
+      it.appendChild(x);
+      box.appendChild(it);
+    });
+    if(state.hist.length){
+      var c = document.createElement('button');
+      c.className = 'h-clear';
+      c.type = 'button';
+      c.textContent = '清空';
+      c.addEventListener('click', function(){
+        state.hist = [];
+        save('novelHub_history', state.hist);
+        renderHistory();
+      });
+      box.appendChild(c);
+    }else{
+      var e = document.createElement('span');
+      e.style.cssText = 'font-size:12px;color:#c2b6a9';
+      e.textContent = '暂无记录（仅保存在本机浏览器）';
+      box.appendChild(e);
+    }
+  }
+
+  function renderCats(){
+    var box = $('#cats');
+    box.innerHTML = '';
+    CATS.forEach(function(c){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cat' + (state.cat === c.id ? ' on' : '');
+      b.textContent = c.name;
+      b.addEventListener('click', function(){
+        state.cat = c.id;
+        renderCats(); renderGrid();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function toggleFav(id){
+    var i = state.favs.indexOf(id);
+    if(i >= 0){ state.favs.splice(i, 1); } else { state.favs.push(id); }
+    save('novelHub_favs', state.favs);
+    renderGrid();
+    toast(i >= 0 ? '已取消收藏' : '已收藏，将排在前面');
+  }
+
+  function renderGrid(){
+    var grid = $('#grid');
+    grid.innerHTML = '';
+    var list = PLATFORMS.filter(function(p){ return state.cat === 'all' || p.cat === state.cat; });
+    list.sort(function(a, b){
+      var fa = state.favs.indexOf(a.id) >= 0 ? 0 : 1;
+      var fb = state.favs.indexOf(b.id) >= 0 ? 0 : 1;
+      return fa - fb;
+    });
+    list.forEach(function(p){
+      var card = document.createElement('div');
+      card.className = 'card';
+
+      var fav = document.createElement('button');
+      fav.type = 'button';
+      fav.className = 'fav' + (state.favs.indexOf(p.id) >= 0 ? ' on' : '');
+      fav.title = '收藏常用平台';
+      fav.textContent = '★';
+      fav.addEventListener('click', function(){ toggleFav(p.id); });
+      card.appendChild(fav);
+
+      var head = document.createElement('div');
+      head.className = 'p-head';
+      var ico = document.createElement('div');
+      ico.className = 'p-ico';
+      ico.style.background = p.color;
+      ico.textContent = p.ico;
+      var nt = document.createElement('div');
+      nt.style.cssText = 'min-width:0';
+      var nm = document.createElement('div');
+      nm.className = 'p-name';
+      nm.textContent = p.name;
+      var sb = document.createElement('div');
+      sb.className = 'p-sub';
+      sb.textContent = p.gbk ? 'gbk.jjwxc.net' : p.site.replace(/^https?:\/\//, '').replace(/\/$/, '');
+      nt.appendChild(nm); nt.appendChild(sb);
+      head.appendChild(ico); head.appendChild(nt);
+      card.appendChild(head);
+
+      var desc = document.createElement('div');
+      desc.className = 'p-desc';
+      desc.textContent = p.desc;
+      card.appendChild(desc);
+
+      var tags = document.createElement('div');
+      tags.className = 'p-tags';
+      p.tag.forEach(function(t){
+        var el = document.createElement('span');
+        el.className = 'tag ' + (p.cat === 'free' || p.cat === 'domain' ? (p.cat === 'domain' ? 'pub' : 'free') : 'vip');
+        el.textContent = t;
+        tags.appendChild(el);
+      });
+      card.appendChild(tags);
+
+      if(p.extra){
+        var ex = document.createElement('a');
+        ex.className = 'p-mini';
+        ex.href = p.extra.url;
+        ex.target = '_blank';
+        ex.rel = 'noopener';
+        ex.textContent = p.extra.name + ' →';
+        card.appendChild(ex);
+      }
+
+      var links = document.createElement('div');
+      links.className = 'p-links';
+      if(p.tpl || p.gbk){
+        var b1 = document.createElement('button');
+        b1.type = 'button';
+        b1.className = 'p-btn main';
+        b1.textContent = '搜索直达';
+        b1.addEventListener('click', function(){ openPlatform(p); });
+        links.appendChild(b1);
+      }else{
+        var b1 = document.createElement('a');
+        b1.className = 'p-btn main';
+        b1.href = p.site;
+        b1.target = '_blank';
+        b1.rel = 'noopener';
+        b1.textContent = '进入书库';
+        links.appendChild(b1);
+      }
+      var b2 = document.createElement('a');
+      b2.className = 'p-btn';
+      b2.href = p.site;
+      b2.target = '_blank';
+      b2.rel = 'noopener';
+      b2.textContent = '官网';
+      links.appendChild(b2);
+      card.appendChild(links);
+
+      grid.appendChild(card);
+    });
+  }
+
+  function renderBooks(){
+    var box = $('#books');
+    box.innerHTML = '';
+    BOOKS.forEach(function(b){
+      var a = document.createElement('a');
+      a.className = 'book';
+      a.href = b.url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      var n = document.createElement('div');
+      n.className = 'b-name';
+      n.textContent = b.name;
+      var m = document.createElement('div');
+      m.className = 'b-meta';
+      m.textContent = b.meta;
+      var g = document.createElement('div');
+      g.className = 'b-go';
+      g.textContent = '免费全文 →';
+      a.appendChild(n); a.appendChild(m); a.appendChild(g);
+      box.appendChild(a);
+    });
+  }
+
+  /* ---------- 事件 ---------- */
+  $('#btnAll').addEventListener('click', searchAll);
+  kwInput.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){
+      var kw = getKw();
+      if(kw){ openPlatform(PLATFORMS.filter(function(p){ return p.cat === 'free'; })[0]); }
+    }
+  });
+
+  document.getElementById('verifyDate').textContent = VERIFY_DATE;
+  document.getElementById('verifyDate2').textContent = VERIFY_DATE;
+  renderHistory(); renderCats(); renderGrid(); renderBooks();
+})();
+</script>
+</body>
+</html>
